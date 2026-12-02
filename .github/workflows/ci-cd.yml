@@ -32,11 +32,13 @@ jobs:
           cache-dependency-path: |
             backend/package-lock.json
             frontend/package-lock.json
+            mcp-server/package-lock.json
 
       - name: Namestitev odvisnosti
         run: |
           npm ci --prefix backend
           npm ci --prefix frontend
+          npm ci --prefix mcp-server
 
       - name: Lint backend (oxlint)
         working-directory: backend
@@ -44,6 +46,10 @@ jobs:
 
       - name: Lint frontend (oxlint)
         working-directory: frontend
+        run: npm run lint
+
+      - name: Lint MCP strežnika (oxlint)
+        working-directory: mcp-server
         run: npm run lint
 
   build:
@@ -62,14 +68,20 @@ jobs:
           cache-dependency-path: |
             backend/package-lock.json
             frontend/package-lock.json
+            mcp-server/package-lock.json
 
       - name: Namestitev odvisnosti
         run: |
           npm ci --prefix backend
           npm ci --prefix frontend
+          npm ci --prefix mcp-server
 
       - name: Preverjanje tipov backenda
         working-directory: backend
+        run: npm run typecheck
+
+      - name: Preverjanje tipov MCP strežnika
+        working-directory: mcp-server
         run: npm run typecheck
 
       # Frontend: URL backenda (repo spremenljivka VITE_API_URL) in pot na GitHub Pages se vgradita ob gradnji.
@@ -150,11 +162,13 @@ jobs:
           cache-dependency-path: |
             backend/package-lock.json
             frontend/package-lock.json
+            mcp-server/package-lock.json
 
       - name: Namestitev odvisnosti
         run: |
           npm ci --prefix backend
           npm ci --prefix frontend
+          npm ci --prefix mcp-server
 
       - name: Testi backenda s pokritostjo (node --test)
         working-directory: backend
@@ -163,6 +177,10 @@ jobs:
       - name: Testi frontenda s pokritostjo (Vitest)
         working-directory: frontend
         run: npm run test:coverage
+
+      - name: Testi MCP strežnika (node --test)
+        working-directory: mcp-server
+        run: npm test
 
       - name: Artefakt coverage
         if: ${{ !cancelled() }}

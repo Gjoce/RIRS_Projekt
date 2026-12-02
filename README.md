@@ -204,6 +204,8 @@ GitHub Actions (`.github/workflows/ci-cd.yml`) se sproži ob vsakem pull request
 | `test` | testi backenda (`node --test`, PostgreSQL 16 kot storitev) in frontenda (Vitest, jsdom), oba s pokritostjo kode; poročila so artefakt `coverage`. Če test pade, pade cevovod. |
 | `deploy` | samo ob pushu na `main` in samo, če so `lint`, `build` in `test` uspešni. Uporablja okolje `production`: sliko iz `backend-image` objavi v GHCR in prek deploy hooka namesti na Render, artefakt `github-pages-<poskus>` iz joba `build` objavi na GitHub Pages (ime dobi prek izhoda joba `build`, zato deluje tudi ponovni zagon samo joba `deploy`), nato preveri `/api/health`. Ničesar ne gradi ponovno. |
 
+Od dodajanja MCP strežnika jobi `lint`, `build` (preverjanje tipov) in `test` preverjajo tudi `mcp-server/`.
+
 **Caching:** npm predpomnilnik prek `actions/setup-node` (`cache: npm` za oba `package-lock.json`) in sloji Docker slike v GitHub Actions cache (`cache-from/to: type=gha`).
 
 **Nastavitve repozitorija:**
