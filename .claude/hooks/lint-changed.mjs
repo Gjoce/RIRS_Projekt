@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PostToolUse hook (Claude Code): po urejanju .ts datoteke v backend/src ali frontend/src zažene oxlint
+// PostToolUse hook (Claude Code): po urejanju .ts datoteke v backend/src, frontend/src ali mcp-server/src zažene oxlint
 // samo na tej datoteki. Ob napakah izpiše izhod linterja na stderr in vrne kodo 2, da agent napako takoj vidi
 // in jo popravi. Druge datoteke (dokumentacija, konfiguracija) preskoči.
 import { spawnSync } from 'node:child_process';
@@ -18,7 +18,7 @@ if (typeof filePath !== 'string') process.exit(0);
 
 const projectDir = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
 const relative = path.relative(projectDir, path.resolve(projectDir, filePath)).split(path.sep).join('/');
-const match = /^(backend|frontend)\/(src\/.+\.ts)$/.exec(relative);
+const match = /^(backend|frontend|mcp-server)\/(src\/.+\.ts)$/.exec(relative);
 if (!match) process.exit(0);
 
 const [, pkg, fileInPkg] = match;

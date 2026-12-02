@@ -16,6 +16,8 @@ Node.js 24 (backend uporablja vgrajeno izvajanje TypeScripta, brez prevajanja). 
 | Pokritost | `npm run test:coverage` | `npm run test:coverage` |
 | Build | Docker slika (`backend/Dockerfile`) | `npm run build` (tipi + Vite) |
 
+MCP strežnik (`mcp-server/`): `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, z delujočim backendom `npm run smoke`.
+
 Backend testi potrebujejo PostgreSQL. V korenu: `docker compose run --rm --build backend npm test` (zažene bazo,
 če še ne teče; storitev `db` ni izpostavljena na `localhost`; potrebuje `.env`). Brez `.env` (tako kot CI):
 `docker run -d --rm --name rirs-test-pg -e POSTGRES_USER=backtester -e POSTGRES_PASSWORD=test -e POSTGRES_DB=backtester -p 55432:5432 postgres:16-alpine`,
@@ -42,6 +44,7 @@ frontend/src/pages.ts       stran -> render funkcija; vsaka stran je svoj modul 
 frontend/src/api.ts         getJson/postJson/... (VITE_API_URL), errorMessage
 frontend/src/ui.ts          skupni gradniki (button, confirmButton, toast, emptyState)
 frontend/src/style.css      design system s CSS tokeni (light/dark)
+mcp-server/src/             MCP strežnik za agente: client.ts (prijava v API), server.ts (orodja, viri)
 data/<TICKER>/*.parquet     minutne svečke (BTCUSDT, EURUSD 2025), berejo se z DuckDB
 docs/                       zasnova, zgodbe, model, arhitektura, ADR, wireframi, specs/
 ```
@@ -93,6 +96,7 @@ Nastavljene so v `.claude/settings.json` (velja za Claude Code; pri drugih orodj
 | `write-tests` | pisanje backend (node:test) ali frontend (Vitest) testov po konvencijah projekta |
 | `write-adr` | zapis arhitekturne odločitve v `docs/adr/` |
 | `spec-feature` | nova funkcionalnost po specifikacijskem toku (spec -> plan -> tasks -> implementacija) |
+| `add-mcp-tool` | novo orodje ali vir v `mcp-server/` (agentu dosegljiv endpoint) |
 
 Pri urejanju skillov: v `SKILL.md` ne piši dolarja s številko (npr. SQL parametrov) – Claude Code jih ob nalaganju zamenja z argumenti skilla. Primere kode daj v `examples/` ob skillu.
 
@@ -100,5 +104,6 @@ Pri urejanju skillov: v `SKILL.md` ne piši dolarja s številko (npr. SQL parame
 
 - `playwright` – brskalnik za ročno preverjanje frontenda (npr. http://localhost:18080 ali nameščena aplikacija). Uporablja nameščen Google Chrome (`--browser chrome`); posnetki in prenosi gredo v `.playwright-mcp/` (v `.gitignore`). Elemente izbiraš s parametrom `target` (ref iz posnetka).
 - `github` – PR-ji, issueji in CI statusi repozitorija; token iz okoljske spremenljivke `GITHUB_PERSONAL_ACCESS_TOKEN`.
+- `backtester` – lasten strežnik (`mcp-server/`): agent uporablja aplikacijo (podatki, zagon in rezultati testov, oddaja) z ločenim agentnim računom; poverilnice v `mcp-server/.env` (ni v repozitoriju). Za preverjanje vedenja aplikacije (npr. po spremembi simulacije) raje uporabi to orodje kot ročne `curl` klice. Orodja in viri: `mcp-server/README.md`.
 
 Na Windows brez WSL (stdio MCP prek `npx`) glej README, poglavje 14.
