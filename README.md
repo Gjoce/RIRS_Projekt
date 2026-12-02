@@ -269,3 +269,39 @@ Zasloni ustrezajo `docs/wireframes/WF-01..WF-06`. Ker so wireframi skica, so zav
 | WF-04 Mentor dashboard | Dashboard združuje učence, vabilo, zagone za pregled in analitiko; strani »Učenci« in »Analitika« prikažeta vsaka svoj del. |
 | WF-05 Pregled testa | Komentarji in odločitev sta v enem razdelku pod rezultati. |
 | WF-06 Administracija | Zavihek »Database« je v meniju poimenovan »Referenčni podatki«; poleg tega je zavihek »Uporabniki«. |
+
+## 14. Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **Claude Code** (model Claude Opus 5.5). Navodila so v `AGENTS.md`, zato jih lahko uporabijo tudi drugi agenti (Codex, OpenCode ...).
+
+### Zagon
+
+```bash
+npm install -g @anthropic-ai/claude-code   # ali namizna aplikacija Claude (zavihek Code)
+cd RIRS_Projekt
+export GITHUB_PERSONAL_ACCESS_TOKEN=...      # PowerShell: $env:GITHUB_PERSONAL_ACCESS_TOKEN="..."; samo za GitHub MCP
+claude                                      # v korenu repozitorija
+```
+
+Ob prvem zagonu Claude Code vpraša za odobritev projektnih MCP strežnikov iz `.mcp.json`; stanje preveriš z `/mcp`, skille z `/skills`. Na Windows brez WSL, če se `playwright` ne poveže, ga lokalno dodaj z ovojem `cmd /c`:
+`claude mcp add playwright --scope local -- cmd /c npx -y @playwright/mcp@0.0.86 --isolated`.
+
+Primer dela na novi funkcionalnosti: »Z skillom spec-feature pripravi specifikacijo za …« (glej `docs/specs/`).
+
+### Datoteke za agenta
+
+| Datoteka | Namen |
+|---|---|
+| `AGENTS.md` | ukazi (namestitev, zagon, lint, testi), struktura, dokumentacija, konvencije, prepovedane spremembe, varnostne omejitve |
+| `CLAUDE.md` | za Claude Code; vsebuje samo `@AGENTS.md` |
+| `.claude/settings.json` | dovoljeni, vprašani in prepovedani ukazi ter datoteke (`.env`, ključi, `rm -rf`, `git push --force` ...), hook za lint |
+| `.claude/hooks/lint-changed.mjs` | po vsakem urejanju `.ts` v `backend/src` ali `frontend/src` zažene oxlint na tej datoteki in napake vrne agentu |
+| `.claude/skills/add-api-endpoint/` | postopek za novo API pot (handler, `guarded`, validacija, vidnost, testi, README) |
+| `.claude/skills/write-tests/` | konvencije testov: node:test z `withApp`, Vitest/jsdom, obvezni primeri |
+| `.claude/skills/write-adr/` | nov ADR po predlogi v `docs/adr/` |
+| `.claude/skills/spec-feature/` | specifikacijski tok spec -> plan -> tasks -> implementacija, s predlogami |
+| `.mcp.json` | MCP strežnika `playwright` (brskalnik za preverjanje frontenda) in `github` (PR, CI; token iz `GITHUB_PERSONAL_ACCESS_TOKEN`) |
+| `docs/specs/NNN-*/` | specifikacije funkcionalnosti, razvitih z agentom (`spec.md`, `plan.md`, `tasks.md`) |
+| `docs/05-uporabniske-zgodbe.md`, `docs/adr/` | kontekst: merila sprejemljivosti in arhitekturne odločitve |
+
+Agent pred oddajo spremembe sam zažene `npm run lint`, `npm run typecheck` in `npm test` (pravilo v `AGENTS.md`); enake preverbe izvaja CI.

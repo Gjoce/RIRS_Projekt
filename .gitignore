@@ -18,3 +18,6 @@ dist/
 /data/EURUSD/*
 !/data/EURUSD/2025-*.parquet
 coverage/
+
+# Claude Code: osebne nastavitve
+.claude/settings.local.json
