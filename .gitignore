@@ -21,3 +21,6 @@ coverage/
 
 # Claude Code: osebne nastavitve
 .claude/settings.local.json
+
+# Playwright MCP: posnetki strani in prenosi
+.playwright-mcp/
