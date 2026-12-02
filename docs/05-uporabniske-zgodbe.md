@@ -20,6 +20,7 @@ Projekt ima 17 unikatnih funkcionalnosti, katere opisujejo uporabniške zgodbe z
 | US-15 | F13 | Skupna analitika učencev | Mentor | / |
 | US-16 | F14 | Vzdrževanje referenčnih podatkov | Administrator | / |
 | US-17 | F14 | Upravljanje uporabniških računov | Administrator | / |
+| US-18 | F5 | Izvoz poslov testa v CSV | Trgovec | / |
 
 ## Preverjanje po INVEST
 Vsaka uporabniška zgodba izpolnjuje kriterije INVEST;
@@ -356,3 +357,25 @@ Kot administrator želim ustvarjati, blokirati in manipulirati z podatki in vlog
 3. Administrator lahko uporabniku spremeni vlogo na `trader`, `mentor` ali `admin`; sprememba se upošteva ob naslednji prijavi.
 4. Administrator ne more blokirati samega sebe ali odstraniti vloge `admin` zadnjemu administratorju; sistem prikaže razlog.
 5. Administrator ne vidi zasebnih strategij in testov uporabnikov (P1, `404`).
+
+---
+
+### US-18: Izvoz poslov testa v CSV
+
+| | |
+|---|---|
+| **Funkcionalnost** | F5 - Prikaz rezultatov testa |
+| **Vloga** | Trgovec (tudi mentor in bralec deljenega testa) |
+| **MVP** | Ne |
+
+Kot trgovec želim vse posle izvedenega testa izvoziti v datoteko CSV, da jih lahko podrobneje analiziram v preglednici ali v lastnih skriptah.
+
+Specifikacija, načrt in naloge: [docs/specs/001-izvoz-poslov-csv](specs/001-izvoz-poslov-csv/spec.md).
+
+**Acceptance criteria**
+1. Na strani rezultatov je pod seznamom poslov gumb »Izvozi CSV«, ki prenese `test-<id>-posli.csv`.
+2. Datoteka vsebuje vse posle (ne samo trenutne strani), razvrščene po času vstopa, s stolpci `#`, `sredstvo`, `smer`, `vstop`, `izstop`, `vstopna_cena`, `izstopna_cena`, `kolicina`, `bruto`, `provizija`, `razpon`, `neto`.
+3. Števila imajo decimalno piko in so brez ločil tisočic; `neto = bruto − provizija − razpon`; datoteka je UTF-8 z BOM, ločilo je vejica.
+4. Izvoz smejo dobiti isti uporabniki, ki vidijo rezultate testa (US-06, merilo 5); ostali dobijo `404` (P1), neprijavljeni `401`.
+5. Test brez poslov vrne datoteko samo z glavo.
+6. Izvoz testa ne spremeni.

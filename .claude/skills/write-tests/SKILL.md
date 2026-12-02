@@ -32,45 +32,11 @@ Zaženeš brez baze: `node --test src/<modul>.test.ts`.
 
 ## Backend: API test (z bazo)
 
-`withApp` ustvari začasno bazo z migracijami in zažene strežnik; `addUser` doda uporabnika z geslom `PASSWORD`; `loginCookie` vrne glavo `Cookie`.
-
-```ts
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import type { Pool } from 'pg';
-import { addUser, loginCookie, withApp } from './testApp.ts';
-
-// Lastnik t1, tuji trgovec t2, mentor m1 z aktivno povezavo do t1.
-async function setup(base: string, pool: Pool) {
-  const ids: Record<string, number> = {};
-  const cookie: Record<string, string> = {};
-  for (const [key, role] of [['t1', 'trader'], ['t2', 'trader'], ['m1', 'mentor']] as const) {
-    const email = await addUser(pool, role, `${key}@example.com`);
-    ids[key] = Number((await pool.query('SELECT id FROM users WHERE email = $1', [email])).rows[0].id);
-    cookie[key] = await loginCookie(base, email);
-  }
-  await pool.query("INSERT INTO mentor_links (mentor_id, trader_id, status) VALUES ($1, $2, 'active')", [ids.m1, ids.t1]);
-  const strategy = (await pool.query('SELECT id FROM strategies LIMIT 1')).rows[0].id;
-  const backtest = Number((await pool.query(
-    `INSERT INTO backtests (owner_id, strategy_id, venue_id, period_from, period_to, results)
-     VALUES ($1, $2, 'gross', '2024-01-01', '2024-01-03', $3) RETURNING id`,
-    [ids.t1, strategy, JSON.stringify({ trades: [] })])).rows[0].id);
-  return { ids, cookie, backtest };
-}
-
-test('lastnik dobi 200, tuji trgovec 404', async () => {
-  await withApp(async (base, pool) => {
-    const { cookie, backtest } = await setup(base, pool);
-    const own = await fetch(`${base}/api/backtests/${backtest}/something`, { headers: { Cookie: cookie.t1 } });
-    assert.equal(own.status, 200);
-    const foreign = await fetch(`${base}/api/backtests/${backtest}/something`, { headers: { Cookie: cookie.t2 } });
-    assert.equal(foreign.status, 404);
-  });
-});
-```
+`withApp` ustvari začasno bazo z migracijami in zažene strežnik; `addUser` doda uporabnika z geslom `PASSWORD`; `loginCookie` vrne glavo `Cookie`. Predloga: [examples/api.example.test.ts](examples/api.example.test.ts), dejanski primer: `backend/src/tradesExportApi.test.ts`.
 
 - Podatke vstavljaj neposredno v bazo (`pool.query`), ne prek drugih endpointov – test je hitrejši in neodvisen.
 - Obvezni primeri za endpoint: uspeh, `401` brez piškotka, `403` napačna vloga, `404` tuj/neobstoječ/neveljaven `id`, `400` neveljaven vnos, mejni primer (prazen seznam, največja dolžina).
+- `Response.text()` odstrani UTF-8 BOM; BOM preverjaj na bajtih (`new Uint8Array(await res.arrayBuffer())`).
 - Za teste s svečkami poglej `testData.ts` in `candles.test.ts` (ustvarijo majhen Parquet v začasni mapi).
 - Zagon: v korenu `docker compose run --rm --build backend npm test` ali z `DATABASE_URL` v `backend/` `npm test`.
 
@@ -97,3 +63,5 @@ describe('modul', () => {
 ## Pred koncem
 
 V vsaki spremenjeni mapi: `npm run lint`, `npm run typecheck`, `npm test`. Če kateri test ni bil pognan (npr. ni baze), to povej.
+
+> Opomba za urejanje tega skilla: v `SKILL.md` ne piši SQL parametrov z dolarjem in številko, ker jih Claude Code ob nalaganju zamenja z argumenti skilla. Primere kode daj v `examples/`.

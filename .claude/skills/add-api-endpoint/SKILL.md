@@ -10,34 +10,14 @@ Backend je `node:http` brez ogrodja. Vse poti so v tabeli `routes` v `backend/sr
 ## Koraki
 
 1. **Preberi zahteve**: ustrezno zgodbo v `docs/05-uporabniske-zgodbe.md` (ali `docs/specs/NNN-*/spec.md`) in pravila vidnosti (P1). Odloči: metoda, pot (angleška, množina: `/api/backtests/:id/...`), vloge, statusne kode.
-2. **Handler v modulu domene** (obstoječem ali novem `camelCase.ts`):
+2. **Handler v modulu domene** (obstoječem ali novem `camelCase.ts`). Predloga: [examples/handler.example.ts](examples/handler.example.ts), dejanski primer: `backend/src/tradesExport.ts`.
 
-   ```ts
-   import type { Pool } from 'pg';
-   import type { Result, User } from './auth.ts';
-   import { viewableBy } from './backtestsApi.ts';
-
-   const NOT_FOUND: Result = { status: 404, body: { error: 'Test ne obstaja' } };
-
-   // Kratek slovenski komentar: kaj vrne, kdo sme, katera zgodba (US-xx).
-   export async function getSomething(pool: Pool, user: User, id: string): Promise<Result> {
-     if (!/^\d{1,15}$/.test(id)) return NOT_FOUND;
-     const { rows } = await pool.query(`SELECT ... FROM backtests b WHERE b.id = $1 AND ${viewableBy(user)}`, [id, user.id]);
-     if (!rows[0]) return NOT_FOUND;
-     return { status: 200, body: rows[0] };
-   }
-   ```
-
-   - SQL je raw z `$n` parametri; uporabnikovega vnosa nikoli ne lepi v niz.
-   - Vidnost testov: `viewableBy(user)` (branje: lastnik, aktivni mentor, deljeno) oz. `visibleTo(user)` (lastnik in mentor). Parameter `$2` je `user.id`.
+   - SQL je raw s številčenimi parametri (dolar + številka, glej predlogo); uporabnikovega vnosa nikoli ne lepi v niz.
+   - Vidnost testov: `viewableBy(user)` (branje: lastnik, aktivni mentor, deljeno) oz. `visibleTo(user)` (lastnik in mentor). Drugi parameter poizvedbe je `user.id` (privzeto v `viewableBy`).
    - Statusne kode: `400 { errors: { polje: '...' } }` za neveljaven vnos, `404` za tuj/neobstoječ objekt (ne razkrij obstoja), `403` viden a nedovoljen, `409` napačno stanje.
    - Spremembe več vrstic v transakciji: `pool.connect()`, `BEGIN`/`COMMIT`/`ROLLBACK`, `client.release()` v `finally`.
-   - Odgovor, ki ni JSON: vrni `body` kot niz in `headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="..."' }`; preveri, da `send` v `app.ts` tak niz pošlje nespremenjen (in ga ne kodira v JSON); če tega še ne zna, ga najprej razširi in pokrij s testom.
-3. **Pot v `app.ts`** (tabela `routes`, ob sorodnih poteh):
-
-   ```ts
-   '/api/backtests/:id/something': { GET: guarded(['trader', 'mentor'], async ({ pool, user, params }) => getSomething(pool, user!, params.id!)) },
-   ```
+   - Odgovor, ki ni JSON: vrni `body` kot niz in `headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="..."' }`; `send` v `app.ts` tak niz pošlje nespremenjen (podprto od specs/001).
+3. **Pot v `app.ts`** (tabela `routes`, ob sorodnih poteh; vrstica je na koncu predloge):
 
    - Vedno `guarded([...])` (razen res javnih poti z `open`). Vloga se preverja na backendu (ADR 0005).
    - Telo zahtevka: `await readJson(req)` (privzeto največ 10 KB). Query: `new URL(req.url ?? '/', 'http://localhost').searchParams`.
@@ -55,3 +35,5 @@ Backend je `node:http` brez ogrodja. Vse poti so v tabeli `routes` v `backend/sr
 - [ ] testi za uspeh in vse napake
 - [ ] README poglavje 8 posodobljeno
 - [ ] lint, typecheck, testi zeleni
+
+> Opomba za urejanje tega skilla: v `SKILL.md` ne piši SQL parametrov z dolarjem in številko ali spremenljivke argumentov (dolar + ARGUMENTS), ker jih Claude Code ob nalaganju zamenja z argumenti skilla. Primere kode daj v `examples/`.

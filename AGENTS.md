@@ -17,8 +17,9 @@ Node.js 24 (backend uporablja vgrajeno izvajanje TypeScripta, brez prevajanja). 
 | Build | Docker slika (`backend/Dockerfile`) | `npm run build` (tipi + Vite) |
 
 Backend testi potrebujejo PostgreSQL. V korenu: `docker compose run --rm --build backend npm test` (zažene bazo,
-če še ne teče; storitev `db` ni izpostavljena na `localhost`). Z lastnim PostgreSQL: nastavi `DATABASE_URL`
-(npr. `postgres://backtester:test@localhost:5432/backtester`) in v `backend/` poženi `npm test`.
+če še ne teče; storitev `db` ni izpostavljena na `localhost`; potrebuje `.env`). Brez `.env` (tako kot CI):
+`docker run -d --rm --name rirs-test-pg -e POSTGRES_USER=backtester -e POSTGRES_PASSWORD=test -e POSTGRES_DB=backtester -p 55432:5432 postgres:16-alpine`,
+nato v `backend/` `DATABASE_URL=postgres://backtester:test@localhost:55432/backtester npm test`; na koncu `docker stop rirs-test-pg`.
 Vsak testni fajl ustvari in izbriše svojo začasno bazo `test_...`.
 Testi, ki ne potrebujejo baze (npr. `cors.test.ts`, `session.test.ts`), tečejo z `node --test src/<ime>.test.ts`.
 
@@ -60,7 +61,7 @@ docs/                       zasnova, zgodbe, model, arhitektura, ADR, wireframi,
 - **Avtorizacija** je vedno na backendu: pot v `app.ts` ovij z `guarded([...vloge], ...)`. Dostop do testov omejuj z `visibleTo(user)` / `viewableBy(user)` iz `backtestsApi.ts`. Tuj ali neobstoječ objekt je `404`, viden a nedovoljen `403`, napačno stanje `409` (README, pogl. 8).
 - **Validacija:** `id` preveri z `/^\d{1,15}$/` (sicer 404). Napake polj vrni kot `400 { errors: { polje: 'sporočilo' } }`, splošne kot `{ error: '...' }`. Sporočila so slovenska.
 - **Imena:** datoteke `camelCase.ts`, funkcije glagol + samostalnik (`listComments`, `addComment`), konstante `UPPER_SNAKE`. Poti API so slovenske samo v frontendu (`#strategije`), API je angleški (`/api/backtests/:id/trades`).
-- **Frontend:** čist TypeScript + DOM (brez ogrodja). Uporabnikov vnos nikoli ne gre v `innerHTML`; uporabi `textContent`. Klici API samo prek `api.ts`.
+- **Frontend:** čist TypeScript + DOM (brez ogrodja). Uporabnikov vnos nikoli ne gre v `innerHTML`; uporabi `textContent`. Klici API samo prek `api.ts` (prenosi datotek z `downloadFile`, ne z `<a href>`, ker backend teče na drugi domeni). CSS razredov ne izmišljuj: pred uporabo preveri `style.css` (gumbi imajo samo privzeti slog in `primary`).
 - **Testi:** backend `node:test` + `node:assert/strict`, API testi prek `withApp`, `addUser`, `loginCookie` (`testApp.ts`). Frontend Vitest ob modulu (`ime.test.ts`). Imena testov so slovenski stavki, ki opišejo pričakovano vedenje. Glej skill `write-tests`.
 - **Commiti:** `tip(obseg): opis` (npr. `feat(backtests): ...`, `fix(ci): ...`, `docs(readme): ...`), delo v ločeni veji, v `main` samo prek PR.
 
@@ -81,7 +82,7 @@ Nastavljene so v `.claude/settings.json` (velja za Claude Code; pri drugih orodj
 - **Branje prepovedano:** `.env`, `.env.*` (razen `.env.example`), `*.pem`, `*.key`, `id_rsa*`, `secrets/**`.
 - **Ukazi prepovedani:** `rm -rf`, `git push --force` / `-f`, `git reset --hard`, `git clean -f`, `docker system prune`, `curl ... | sh`.
 - **Ukazi z vprašanjem:** `git push`, `git commit`, `npm install <paket>`, `docker compose down -v` (izbriše bazo).
-- **Hook:** po vsakem urejanju `.ts` datoteke v `backend/src` ali `frontend/src` se samodejno zažene oxlint na tej datoteki (`.claude/hooks/lint-changed.mjs`); napake vrne agentu, da jih takoj popravi.
+- **Hook:** po vsakem urejanju `.ts` datoteke v `backend/src` ali `frontend/src` se samodejno zažene oxlint na tej datoteki (`.claude/hooks/lint-changed.mjs`); napake vrne agentu, da jih takoj popravi. Uvoz dodaj v istem urejanju kot kodo, ki ga uporablja, sicer hook vmes javi `no-unused-vars`.
 - Skrivnosti (JWT, gesla, GitHub token) so samo v okoljskih spremenljivkah, nikoli v kodi ali konfiguraciji.
 
 ## Skills (`.claude/skills/`)
@@ -93,9 +94,11 @@ Nastavljene so v `.claude/settings.json` (velja za Claude Code; pri drugih orodj
 | `write-adr` | zapis arhitekturne odločitve v `docs/adr/` |
 | `spec-feature` | nova funkcionalnost po specifikacijskem toku (spec -> plan -> tasks -> implementacija) |
 
+Pri urejanju skillov: v `SKILL.md` ne piši dolarja s številko (npr. SQL parametrov) – Claude Code jih ob nalaganju zamenja z argumenti skilla. Primere kode daj v `examples/` ob skillu.
+
 ## MCP (`.mcp.json`)
 
-- `playwright` – brskalnik za ročno preverjanje frontenda (npr. http://localhost:18080 ali nameščena aplikacija).
+- `playwright` – brskalnik za ročno preverjanje frontenda (npr. http://localhost:18080 ali nameščena aplikacija). Uporablja nameščen Google Chrome (`--browser chrome`); posnetki in prenosi gredo v `.playwright-mcp/` (v `.gitignore`). Elemente izbiraš s parametrom `target` (ref iz posnetka).
 - `github` – PR-ji, issueji in CI statusi repozitorija; token iz okoljske spremenljivke `GITHUB_PERSONAL_ACCESS_TOKEN`.
 
 Na Windows brez WSL (stdio MCP prek `npx`) glej README, poglavje 14.

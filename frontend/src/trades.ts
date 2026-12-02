@@ -1,4 +1,5 @@
-import { errorMessage, getJson } from './api';
+import { downloadFile, errorMessage, getJson } from './api';
+import { toast } from './ui';
 
 interface Trade {
   ticker: string;
@@ -18,6 +19,26 @@ const SIDE_LABELS = { long: 'dolga', short: 'kratka' };
 const money = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
 const dateTime = (ms: number) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
 
+// Gumb »Izvozi CSV« (US-18): prenese vse posle testa kot test-<id>-posli.csv. Med prenosom je onemogočen.
+export function exportButton(backtestId: number, onUnauthorized: () => void): HTMLButtonElement {
+  const node = document.createElement('button');
+  node.type = 'button';
+  node.textContent = 'Izvozi CSV';
+  node.addEventListener('click', async () => {
+    node.disabled = true;
+    try {
+      const status = await downloadFile(`/api/backtests/${backtestId}/trades/export`, `test-${backtestId}-posli.csv`);
+      if (status === 401) onUnauthorized();
+      else if (status !== 200) toast('Izvoz ni uspel.');
+    } catch {
+      toast('Izvoz ni uspel.');
+    } finally {
+      node.disabled = false;
+    }
+  });
+  return node;
+}
+
 // Tabela poslov po času vstopa s paginacijo po 20 (strežnik vrača strani).
 export async function renderTrades(container: HTMLElement, backtestId: number, onUnauthorized: () => void, page = 1): Promise<void> {
   const { status, data } = await getJson(`/api/backtests/${backtestId}/trades?page=${page}`);
@@ -32,7 +53,9 @@ export async function renderTrades(container: HTMLElement, backtestId: number, o
   }
   const result = data as TradesPage;
   if (result.total === 0) {
-    container.textContent = 'Strategija v tem obdobju ni sklenila poslov.';
+    const empty = document.createElement('p');
+    empty.textContent = 'Strategija v tem obdobju ni sklenila poslov.';
+    container.append(empty, exportButton(backtestId, onUnauthorized));
     return;
   }
 
@@ -61,5 +84,6 @@ export async function renderTrades(container: HTMLElement, backtestId: number, o
   const info = document.createElement('span');
   info.textContent = `Stran ${result.page} od ${result.pages} (${result.total} poslov)`;
   nav.append(button('Prejšnja', result.page - 1, result.page <= 1), info, button('Naslednja', result.page + 1, result.page >= result.pages));
+  nav.append(exportButton(backtestId, onUnauthorized));
   container.append(table, nav);
 }
