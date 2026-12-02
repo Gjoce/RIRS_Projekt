@@ -133,6 +133,7 @@ Vsi endpointi so pod `/api`. Napake: `401` brez seje, `403` vidno, a nedovoljeno
 | POST | `/backtests` | trader | Zažene test (neobvezno `initial_capital`, `timeframe`: `1m` do `1d`, `prop_plan_id`) |
 | GET | `/backtests/compare` | trader | Primerjava testov (`ids=1,2,3`) |
 | GET | `/backtests/:id` | trader, mentor | Rezultat testa (rezultati so nespremenljivi, `PUT`/`PATCH` ju zavrneta) |
+| DELETE | `/backtests/:id` | trader | Izbriše lasten osnutek (`draft`); drugo stanje `409` (US-19) |
 | GET | `/backtests/:id/trades` | trader, mentor | Posli testa po straneh |
 | GET | `/backtests/:id/trades/export` | trader, mentor | Vsi posli testa kot CSV (`test-<id>-posli.csv`, US-18) |
 | PUT | `/backtests/:id/visibility` | trader | Deli ali prekliči deljenje testa |
@@ -304,7 +305,7 @@ Primer dela na novi funkcionalnosti: »Z skillom spec-feature pripravi specifika
 | `.claude/skills/write-adr/` | nov ADR po predlogi v `docs/adr/` |
 | `.claude/skills/spec-feature/` | specifikacijski tok spec -> plan -> tasks -> implementacija, s predlogami |
 | `.mcp.json` | MCP strežniki `playwright` (brskalnik za preverjanje frontenda), `github` (PR, CI; token iz `GITHUB_PERSONAL_ACCESS_TOKEN`) in `backtester` (lasten, glej spodaj) |
-| `mcp-server/` | lasten MCP strežnik: agent prek REST API uporablja aplikacijo (6 orodij, 2 vira); zagon, orodja in primer v [mcp-server/README.md](mcp-server/README.md) |
+| `mcp-server/` | lasten MCP strežnik: agent prek REST API uporablja aplikacijo (7 orodij, 2 vira); zagon, orodja in primer v [mcp-server/README.md](mcp-server/README.md) |
 | `.claude/skills/add-mcp-tool/` | postopek za novo orodje ali vir v `mcp-server/` |
 | `docs/specs/NNN-*/` | specifikacije funkcionalnosti, razvitih z agentom (`spec.md`, `plan.md`, `tasks.md`) |
 | `docs/05-uporabniske-zgodbe.md`, `docs/adr/` | kontekst: merila sprejemljivosti in arhitekturne odločitve |

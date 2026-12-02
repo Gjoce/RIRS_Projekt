@@ -419,6 +419,10 @@ Ko mentor zahteva spremembe (`changes_requested`), trgovec iz testa naredi ponov
 - Pretvorba je čista funkcija `tradesCsv` v `backend/src/tradesExport.ts`. `send` v `app.ts` telo tipa niz z ne-JSON `Content-Type` pošlje nespremenjeno.
 - Frontend (`downloadFile` v `api.ts`) datoteko prebere s `fetch` in jo shrani prek `Blob` URL, ker navadna povezava pri backendu na drugi domeni ne bi poslala piškotka seje.
 
+## Izbris osnutka
+
+`DELETE /api/backtests/:id` (trader; US-19, [docs/specs/002-brisanje-osnutka](specs/002-brisanje-osnutka/spec.md)) izbriše lasten test v stanju `draft` in vrne `200 { id, deleted: true }`. `deleteBacktest` v `backtestsApi.ts` v transakciji zaklene vrstico (`FOR UPDATE`), zato izbris ne more prepletati oddaje; tuj ali neobstoječ test je `404`, drugo stanje `409`. Sredstva, zgodovina stanj in komentarji se izbrišejo s `ON DELETE CASCADE` (migracije 007, 010, 011), migracija ni potrebna. Umaknjenih testov ni mogoče izbrisati, ker imajo zgodovino oddaje.
+
 ## Pojasnila oznak P1, P3, P6, P7 in P8
 
 Dokument `docs/05-uporabniske-zgodbe.md` se v kriterijih sklicuje na pravila P1–P8, ki v njem niso posebej definirana. Tukaj je razlaga, kot je implementirana:

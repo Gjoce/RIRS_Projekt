@@ -134,8 +134,9 @@ test('testi zahtevajo prijavo vloge trgovec, drugi načini so zavrnjeni', async 
       assert.equal((await post(base, '/api/backtests', cookie, await valid(pool))).status, 403, role);
     }
     const trader = await loginCookie(base, await addUser(pool, 'trader'));
+    // DELETE je od US-19 podprt samo za lastne osnutke; neobstoječ test je 404 (glej backtestDelete.test.ts).
     const del = await fetch(`${base}/api/backtests/1`, { method: 'DELETE', headers: { Cookie: trader } });
-    assert.equal(del.status, 405);
+    assert.equal(del.status, 404);
     assert.equal(await count(pool, 'backtests'), 0);
   });
 });

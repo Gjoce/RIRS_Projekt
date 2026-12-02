@@ -164,6 +164,18 @@ export function createServer(client: BacktesterClient): McpServer {
     }),
   );
 
+  server.registerTool(
+    'delete_draft_backtest',
+    {
+      title: 'Izbriši osnutek testa',
+      description:
+        'Nepovratno izbriše lasten test v stanju draft (skupaj s posli in zgodovino). Testov v drugih stanjih ni mogoče izbrisati (409). Pred izbrisom preveri stanje z get_backtest ali list_backtests in izbris potrdi z uporabnikom.',
+      inputSchema: { id: z.number().int().positive().describe('ID lastnega testa v stanju draft') },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+    },
+    guard(async ({ id }) => ok((await client.expect('DELETE', `/api/backtests/${id}`, [200])).data)),
+  );
+
   server.registerResource(
     'data-model',
     'backtester://docs/data-model',
