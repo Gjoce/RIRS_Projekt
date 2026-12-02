@@ -11,6 +11,7 @@ import { compareBacktests, createBacktest, getBacktest, getTrades, listBacktests
 import type { CandleStore } from './candles.ts';
 import { corsHeaders, crossSiteCookie, type CorsOptions } from './cors.ts';
 import { COOKIE_NAME, readCookie, verifyToken } from './session.ts';
+import { exportTrades } from './tradesExport.ts';
 import { acceptLink, declineLink, endLink, invite, listLinks } from './mentorLinks.ts';
 import { createStrategy, deleteStrategy, getStrategy, listStrategies, updateStrategy, listCatalog, setStrategyVisibility } from './strategies.ts';
 
@@ -155,6 +156,7 @@ const routes: Record<string, Record<string, Route>> = {
     GET: guarded(['trader', 'mentor'], async ({ pool, user, params }, req) =>
       getTrades(pool, user!, params.id!, new URL(req.url ?? '/', 'http://localhost').searchParams.get('page'))),
   },
+  '/api/backtests/:id/trades/export': { GET: guarded(['trader', 'mentor'], async ({ pool, user, params }) => exportTrades(pool, user!, params.id!)) },
   '/api/mentor/students': { GET: guarded(['mentor'], async ({ pool, user }) => listStudents(pool, user!)) },
   '/api/mentor/students/analytics': { GET: guarded(['mentor'], async ({ pool, user }, req) => studentAnalytics(pool, user!, new URL(req.url ?? '/', 'http://localhost').searchParams.get('period'))) },
   '/api/mentor/backtests': {
@@ -213,8 +215,11 @@ export function createApp(pool: Pool, store: CandleStore, jwtSecret: string, cor
       const cookie = headers['Set-Cookie'];
       // Frontend na drugi domeni: piškotek seje mora biti SameSite=None; Secure.
       if (cookie && cors.origins.length) headers = { ...headers, 'Set-Cookie': crossSiteCookie(cookie) };
-      res.writeHead(status, { 'Content-Type': 'application/json', ...allowed, ...headers });
-      res.end(JSON.stringify(body));
+      const all = { 'Content-Type': 'application/json', ...allowed, ...headers };
+      res.writeHead(status, all);
+      // Odgovor, ki ni JSON (npr. CSV izvoz), se pošlje nespremenjen.
+      const raw = typeof body === 'string' && !all['Content-Type'].startsWith('application/json');
+      res.end(raw ? body : JSON.stringify(body));
     };
 
     // Preflight zahtevek brskalnika (CORS).

@@ -411,6 +411,14 @@ Ko mentor zahteva spremembe (`changes_requested`), trgovec iz testa naredi ponov
 - Referenčni podatki: ključ (id, oznaka) se po ustvarjanju ne spreminja; napake preverjanja se prikažejo ob poljih; zapis, ki ga uporablja test, ima onemogočen »Izbriši« s pojasnilom, v stolpcu Testi pa je število uporab.
 - Uporabniki: seznam (Ime, E-naslov, Vloga, Stanje) z iskanjem in paginacijo po 20; panel »Urejanje uporabnika« (Ime, Vloga, Blokiran) in »Nov račun«; razlog zavrnitve (npr. zadnji administrator, blokada sebe) se prikaže v panelu.
 
+## Izvoz poslov (CSV)
+
+`GET /api/backtests/:id/trades/export` (trader, mentor; US-18, [docs/specs/001-izvoz-poslov-csv](specs/001-izvoz-poslov-csv/spec.md)) vrne vse posle testa kot `text/csv; charset=utf-8` z `Content-Disposition: attachment; filename="test-<id>-posli.csv"`. Vidnost je enaka kot pri rezultatih (`viewableBy`): tuj ali neobstoječ test je `404`, administrator `403`.
+
+- Oblika: UTF-8 z BOM, ločilo vejica, vrstice `CRLF`, polja z vejico ali narekovajem v narekovajih (RFC 4180). Čas je UTC (`LLLL-MM-DD UU:MM:SS`), števila so zaokrožena na 8 decimalk z decimalno piko.
+- Pretvorba je čista funkcija `tradesCsv` v `backend/src/tradesExport.ts`. `send` v `app.ts` telo tipa niz z ne-JSON `Content-Type` pošlje nespremenjeno.
+- Frontend (`downloadFile` v `api.ts`) datoteko prebere s `fetch` in jo shrani prek `Blob` URL, ker navadna povezava pri backendu na drugi domeni ne bi poslala piškotka seje.
+
 ## Pojasnila oznak P1, P3, P6, P7 in P8
 
 Dokument `docs/05-uporabniske-zgodbe.md` se v kriterijih sklicuje na pravila P1–P8, ki v njem niso posebej definirana. Tukaj je razlaga, kot je implementirana:

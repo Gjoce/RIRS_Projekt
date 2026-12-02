@@ -134,6 +134,7 @@ Vsi endpointi so pod `/api`. Napake: `401` brez seje, `403` vidno, a nedovoljeno
 | GET | `/backtests/compare` | trader | Primerjava testov (`ids=1,2,3`) |
 | GET | `/backtests/:id` | trader, mentor | Rezultat testa (rezultati so nespremenljivi, `PUT`/`PATCH` ju zavrneta) |
 | GET | `/backtests/:id/trades` | trader, mentor | Posli testa po straneh |
+| GET | `/backtests/:id/trades/export` | trader, mentor | Vsi posli testa kot CSV (`test-<id>-posli.csv`, US-18) |
 | PUT | `/backtests/:id/visibility` | trader | Deli ali prekliči deljenje testa |
 | POST | `/backtests/:id/submit` | trader | Odda test mentorju |
 | POST | `/backtests/:id/withdraw` | trader | Umakne oddan test |
@@ -283,8 +284,8 @@ export GITHUB_PERSONAL_ACCESS_TOKEN=...      # PowerShell: $env:GITHUB_PERSONAL_
 claude                                      # v korenu repozitorija
 ```
 
-Ob prvem zagonu Claude Code vpraša za odobritev projektnih MCP strežnikov iz `.mcp.json`; stanje preveriš z `/mcp`, skille z `/skills`. Na Windows brez WSL, če se `playwright` ne poveže, ga lokalno dodaj z ovojem `cmd /c`:
-`claude mcp add playwright --scope local -- cmd /c npx -y @playwright/mcp@0.0.86 --isolated`.
+Ob prvem zagonu Claude Code vpraša za odobritev projektnih MCP strežnikov iz `.mcp.json`; stanje preveriš z `/mcp`, skille z `/skills`. Strežnik `playwright` uporablja nameščen Google Chrome; brez njega zaženi `npx @playwright/mcp@0.0.86 install-browser chrome-for-testing` in v `.mcp.json` odstrani `--browser chrome`. Na Windows brez WSL, če se `playwright` ne poveže, ga lokalno dodaj z ovojem `cmd /c`:
+`claude mcp add playwright --scope local -- cmd /c npx -y @playwright/mcp@0.0.86 --browser chrome --isolated`.
 
 Primer dela na novi funkcionalnosti: »Z skillom spec-feature pripravi specifikacijo za …« (glej `docs/specs/`).
 
