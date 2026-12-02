@@ -1,7 +1,7 @@
-import { errorMessage, getJson, postJson } from './api';
+import { deleteJson, errorMessage, getJson, postJson } from './api';
 import { statusLabel, when } from './status';
 import type { Role } from './session';
-import { button, confirmButton } from './ui';
+import { button, confirmButton, toast } from './ui';
 
 export interface HistoryEntry {
   from_status: string;
@@ -50,6 +50,24 @@ export async function renderReview(box: HTMLElement, test: ReviewState, reload: 
     }
   };
 
+  // Izbris osnutka (US-19): po uspehu potrdilo in seznam testov; ob 409/404 sporočilo in osvežitev.
+  const remove = async () => {
+    message.textContent = '';
+    try {
+      const { status, data } = await deleteJson(`/api/backtests/${test.id}`);
+      if (status === 401) return onUnauthorized();
+      if (status === 200) {
+        toast('Test je izbrisan', 'success');
+        location.hash = 'backtests';
+        return;
+      }
+      message.textContent = errorMessage(data, 'Testa ni bilo mogoče izbrisati.');
+      if (status === 409 || status === 404) setTimeout(reload, 2500);
+    } catch {
+      message.textContent = 'Strežnik ni dosegljiv.';
+    }
+  };
+
   if (role === 'mentor') {
     if (test.status === 'submitted') actions.append(button('Začni pregled', () => void act('start-review')));
     else if (test.status === 'in_review') {
@@ -70,7 +88,7 @@ export async function renderReview(box: HTMLElement, test: ReviewState, reload: 
     const active = await hasActiveMentor();
     if (active === null) return onUnauthorized();
     const submit = button('Oddaj mentorju', () => void act('submit'));
-    actions.append(submit);
+    actions.append(submit, confirmButton('Izbriši test', 'Potrdi izbris', () => void remove()));
     if (!active) {
       submit.disabled = true;
       const hint = make('p', 'hint', 'Najprej se poveži z mentorjem. ');

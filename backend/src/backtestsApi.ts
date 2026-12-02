@@ -220,3 +220,34 @@ export async function compareBacktests(pool: Pool, user: User, ids: string | nul
   });
   return { status: 200, body: { tests } };
 }
+
+const ONLY_DRAFT: Result = { status: 409, body: { error: 'Izbrisati je mogoče samo osnutek' } };
+
+// Izbris lastnega osnutka (US-19, docs/specs/002-brisanje-osnutka). Samo lastnik in samo v stanju draft; tuj
+// (tudi deljen) ali neobstoječ test je 404, drugo stanje 409. Vrstica se zaklene, da izbris ne prepleta oddaje.
+// Povezani zapisi (sredstva, zgodovina stanj, komentarji) se izbrišejo s kaskado v bazi.
+export async function deleteBacktest(pool: Pool, user: User, id: string): Promise<Result> {
+  if (!/^\d{1,15}$/.test(id)) return { status: 404, body: { error: 'Test ne obstaja' } };
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query<{ status: string }>('SELECT status FROM backtests WHERE id = $1 AND owner_id = $2 FOR UPDATE', [id, user.id]);
+    if (!rows[0]) {
+      await client.query('ROLLBACK');
+      return { status: 404, body: { error: 'Test ne obstaja' } };
+    }
+    if (rows[0].status !== 'draft') {
+      await client.query('ROLLBACK');
+      return ONLY_DRAFT;
+    }
+    await client.query('DELETE FROM backtests WHERE id = $1', [id]);
+    await client.query('COMMIT');
+    return { status: 200, body: { id: Number(id), deleted: true } };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    if ((err as { code?: string }).code === '23503') return ONLY_DRAFT; // nanj kaže drug test (previous_id)
+    throw err;
+  } finally {
+    client.release();
+  }
+}

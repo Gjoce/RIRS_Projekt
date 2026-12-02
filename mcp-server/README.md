@@ -1,6 +1,6 @@
 # MCP strežnik za Backtesting-Tool
 
-MCP strežnik, prek katerega kodirni agent (Claude Code, Codex ...) **uporablja** aplikacijo: pregleda razpoložljive podatke, zažene test strategije, prebere rezultate in posle ter test odda mentorju. Strežnik ne dostopa do baze; kliče obstoječi REST API backenda (`/api/...`) z ločenim agentnim računom, zato zanj veljajo ista pravila vlog in vidnosti kot za uporabnika v brskalniku.
+MCP strežnik, prek katerega kodirni agent (Claude Code, Codex ...) **uporablja** aplikacijo: pregleda razpoložljive podatke, zažene test strategije, prebere rezultate in posle ter test odda mentorju ali izbriše osnutek. Strežnik ne dostopa do baze; kliče obstoječi REST API backenda (`/api/...`) z ločenim agentnim računom, zato zanj veljajo ista pravila vlog in vidnosti kot za uporabnika v brskalniku.
 
 - SDK: uradni [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk) 1.32 (TypeScript), validacija z `zod`
 - Transport: stdio (agent strežnik zažene sam), Node.js ≥ 22.18 (TypeScript se izvaja neposredno, brez prevajanja)
@@ -30,7 +30,7 @@ npm run smoke               # zažene strežnik prek stdio, izpiše orodja in vi
 npm start                   # strežnik na stdio (običajno ga zažene agent sam)
 ```
 
-Preverjanje: `npm run lint`, `npm run typecheck`, `npm test` (11 testov; MCP odjemalec v pomnilniku in lažen backend, brez baze in omrežja).
+Preverjanje: `npm run lint`, `npm run typecheck`, `npm test` (12 testov; MCP odjemalec v pomnilniku in lažen backend, brez baze in omrežja).
 
 ## Konfiguracija agenta
 
@@ -56,10 +56,11 @@ Claude Code ob zagonu v korenu repozitorija vpraša za odobritev projektnih MCP 
 | `export_trades_csv` | branje | `id` | `GET /api/backtests/:id/trades/export` |
 | `run_backtest` | **pisanje** | `strategy_id`, `instruments` (1–30 tickerjev), `venue_id`, `from`, `to` (`LLLL-MM-DD`, `from` < `to`), `timeframe` (`1m` … `1d`, privzeto `1d`), `initial_capital` (100–10⁹), `prop_plan_id`, `params` | `POST /api/backtests` |
 | `submit_backtest` | **pisanje** | `id` testa v stanju `draft` | `POST /api/backtests/:id/submit` |
+| `delete_draft_backtest` | **pisanje, destruktivno** | `id` lastnega testa v stanju `draft` | `DELETE /api/backtests/:id` (US-19) |
 
 Validacija: vsi argumenti imajo `zod` shemo (tipi, meje, oblika datuma, dovoljene vrednosti); `run_backtest` dodatno preveri, da datum obstaja in da je `from` pred `to`, **preden** pokliče backend. Napake backenda (npr. `400` z napakami polj, `409` napačno stanje, `422` napaka strategije) strežnik vrne kot rezultat z `isError: true` in sporočilom strežnika, da jih agent lahko popravi. Odgovori so skrajšani za kontekst agenta (krivulja kapitala: število točk in zadnje 3, posli po straneh).
 
-Orodja imajo MCP oznake `readOnlyHint` (branje) oziroma `readOnlyHint: false` (pisanje), zato jih odjemalec lahko obravnava različno (npr. pred pisanjem vpraša).
+Orodja imajo MCP oznake `readOnlyHint` (branje) oziroma `readOnlyHint: false` (pisanje; `delete_draft_backtest` še `destructiveHint: true`), zato jih odjemalec lahko obravnava različno (npr. pred pisanjem vpraša).
 
 ## Viri
 

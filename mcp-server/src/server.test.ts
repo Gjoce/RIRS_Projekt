@@ -52,9 +52,10 @@ describe('MCP strežnik', () => {
   test('ponuja orodja za branje in pisanje ter vira', async () => {
     const { client } = await connect({});
     const tools = (await client.listTools()).tools;
-    assert.deepEqual(tools.map((t) => t.name).sort(), ['export_trades_csv', 'get_backtest', 'list_backtests', 'list_reference_data', 'run_backtest', 'submit_backtest']);
+    assert.deepEqual(tools.map((t) => t.name).sort(), ['delete_draft_backtest', 'export_trades_csv', 'get_backtest', 'list_backtests', 'list_reference_data', 'run_backtest', 'submit_backtest']);
     assert.equal(tools.find((t) => t.name === 'run_backtest')!.annotations?.readOnlyHint, false);
     assert.equal(tools.find((t) => t.name === 'get_backtest')!.annotations?.readOnlyHint, true);
+    assert.equal(tools.find((t) => t.name === 'delete_draft_backtest')!.annotations?.destructiveHint, true);
     for (const tool of tools) assert.ok((tool.description ?? '').length > 40, `${tool.name} ima opis`);
     const resources = (await client.listResources()).resources.map((r) => r.uri).sort();
     assert.deepEqual(resources, ['backtester://docs/data-model', 'backtester://reference/available-data']);
@@ -128,6 +129,19 @@ describe('MCP strežnik', () => {
       'GET /api/backtests/5/trades/export': () => ({ status: 200, body: '﻿#,sredstvo\r\n1,BTCUSDT\r\n', headers: { 'Content-Type': 'text/csv' } }),
     });
     assert.equal((await call('export_trades_csv', { id: 5 })).text, '#,sredstvo\r\n1,BTCUSDT\r\n');
+  });
+
+  test('delete_draft_backtest pošlje DELETE, 409 vrne kot isError, neveljaven id zavrne brez klica', async () => {
+    const { call, backend } = await connect({
+      'DELETE /api/backtests/3': () => ({ status: 200, body: { id: 3, deleted: true } }),
+      'DELETE /api/backtests/4': () => ({ status: 409, body: { error: 'Izbrisati je mogoče samo osnutek' } }),
+    });
+    assert.equal((await call('delete_draft_backtest', { id: 0 })).isError, true);
+    assert.equal(backend.calls.length, 0);
+    assert.deepEqual(JSON.parse((await call('delete_draft_backtest', { id: 3 })).text), { id: 3, deleted: true });
+    const conflict = await call('delete_draft_backtest', { id: 4 });
+    assert.equal(conflict.isError, true);
+    assert.match(conflict.text, /409: Izbrisati je mogoče samo osnutek/);
   });
 
   test('vir data-model vrne podatkovni model iz docs/03', async () => {

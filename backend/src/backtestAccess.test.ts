@@ -116,7 +116,7 @@ test('mentor ne more ustvarjati, oddajati ali umikati testov, seznama testov trg
     assert.equal((await send(base, 'POST', `/api/backtests/${test}/submit`, cookie.m1)).status, 403);
     assert.equal((await send(base, 'POST', `/api/backtests/${test}/withdraw`, cookie.m1)).status, 403);
     assert.equal((await send(base, 'GET', `/api/backtests/${test}`, cookie.admin)).status, 403);
-    assert.equal((await send(base, 'DELETE', `/api/backtests/${test}`, cookie.t1)).status, 405);
+    assert.equal((await send(base, 'DELETE', `/api/backtests/${test}`, cookie.m1)).status, 403); // izbris je samo za trgovca (US-19)
     // trgovec še vedno vidi svoje osnutke
     assert.equal((await json(await send(base, 'GET', `/api/backtests/${test}`, cookie.t1))).status, 'draft');
   });

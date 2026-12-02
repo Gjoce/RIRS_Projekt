@@ -7,7 +7,7 @@ import { createAccount, listUsers, updateUser } from './adminUsers.ts';
 import { createReference, deleteReference, ENTITY_NAMES, listReference, updateReference, type EntityName } from './adminReference.ts';
 import { studentAnalytics } from './mentorAnalytics.ts';
 import { listReviewQueue, listStudents } from './mentorReview.ts';
-import { compareBacktests, createBacktest, getBacktest, getTrades, listBacktests, rejectEdit, retestBacktest, setBacktestVisibility } from './backtestsApi.ts';
+import { compareBacktests, createBacktest, deleteBacktest, getBacktest, getTrades, listBacktests, rejectEdit, retestBacktest, setBacktestVisibility } from './backtestsApi.ts';
 import type { CandleStore } from './candles.ts';
 import { corsHeaders, crossSiteCookie, type CorsOptions } from './cors.ts';
 import { COOKIE_NAME, readCookie, verifyToken } from './session.ts';
@@ -140,6 +140,7 @@ const routes: Record<string, Record<string, Route>> = {
     GET: guarded(['trader', 'mentor'], async ({ pool, user, params }) => getBacktest(pool, user!, params.id!)),
     PUT: guarded(['trader', 'mentor'], async ({ pool, user, params }) => rejectEdit(pool, user!, params.id!)),
     PATCH: guarded(['trader', 'mentor'], async ({ pool, user, params }) => rejectEdit(pool, user!, params.id!)),
+    DELETE: guarded(['trader'], async ({ pool, user, params }) => deleteBacktest(pool, user!, params.id!)),
   },
   '/api/backtests/:id/visibility': { PUT: guarded(['trader'], async ({ pool, user, params }, req) => setBacktestVisibility(pool, user!, params.id!, await readJson(req))) },
   '/api/backtests/:id/submit': { POST: guarded(['trader'], async ({ pool, user, params }) => submitBacktest(pool, user!, params.id!)) },

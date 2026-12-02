@@ -21,6 +21,7 @@ Projekt ima 17 unikatnih funkcionalnosti, katere opisujejo uporabniške zgodbe z
 | US-16 | F14 | Vzdrževanje referenčnih podatkov | Administrator | / |
 | US-17 | F14 | Upravljanje uporabniških računov | Administrator | / |
 | US-18 | F5 | Izvoz poslov testa v CSV | Trgovec | / |
+| US-19 | F4 | Brisanje osnutka testa | Trgovec | / |
 
 ## Preverjanje po INVEST
 Vsaka uporabniška zgodba izpolnjuje kriterije INVEST;
@@ -379,3 +380,25 @@ Specifikacija, načrt in naloge: [docs/specs/001-izvoz-poslov-csv](specs/001-izv
 4. Izvoz smejo dobiti isti uporabniki, ki vidijo rezultate testa (US-06, merilo 5); ostali dobijo `404` (P1), neprijavljeni `401`.
 5. Test brez poslov vrne datoteko samo z glavo.
 6. Izvoz testa ne spremeni.
+
+---
+
+### US-19: Brisanje osnutka testa
+
+| | |
+|---|---|
+| **Funkcionalnost** | F4 - Izbira sredstev, borze in obdobja ter zagon testa |
+| **Vloga** | Trgovec |
+| **MVP** | Ne |
+
+Kot trgovec želim izbrisati svoj test, ki je še v stanju osnutek, da iz seznama odstranim neuspele ali poskusne teste.
+
+Specifikacija, načrt in naloge: [docs/specs/002-brisanje-osnutka](specs/002-brisanje-osnutka/spec.md).
+
+**Acceptance criteria**
+1. Na strani lastnega osnutka je gumb »Izbriši test« z dvostopenjsko potrditvijo; po izbrisu uporabnik pride na seznam testov s potrdilom »Test je izbrisan«.
+2. Izbrisati je mogoče samo lasten test v stanju `draft`; drugo stanje (tudi `withdrawn`) vrne `409` »Izbrisati je mogoče samo osnutek«.
+3. Tuj (tudi deljen) ali neobstoječ test vrne `404` (P1), mentor in administrator `403`, neprijavljen `401`.
+4. Izbris odstrani test v celoti (sredstva, posli, zgodovina stanj); stran testa nato vrne `404`.
+5. Izbris osnutka, nastalega s »Ponovi test«, prejšnjega testa ne spremeni in ga je mogoče znova ponoviti.
+6. Izbris je agentu dostopen prek MCP strežnika (`delete_draft_backtest`) z enakimi pravili.
