@@ -301,7 +301,9 @@ Primer dela na novi funkcionalnosti: »Z skillom spec-feature pripravi specifika
 | `.claude/skills/write-tests/` | konvencije testov: node:test z `withApp`, Vitest/jsdom, obvezni primeri |
 | `.claude/skills/write-adr/` | nov ADR po predlogi v `docs/adr/` |
 | `.claude/skills/spec-feature/` | specifikacijski tok spec -> plan -> tasks -> implementacija, s predlogami |
-| `.mcp.json` | MCP strežnika `playwright` (brskalnik za preverjanje frontenda) in `github` (PR, CI; token iz `GITHUB_PERSONAL_ACCESS_TOKEN`) |
+| `.mcp.json` | MCP strežniki `playwright` (brskalnik za preverjanje frontenda), `github` (PR, CI; token iz `GITHUB_PERSONAL_ACCESS_TOKEN`) in `backtester` (lasten, glej spodaj) |
+| `mcp-server/` | lasten MCP strežnik: agent prek REST API uporablja aplikacijo (6 orodij, 2 vira); zagon, orodja in primer v [mcp-server/README.md](mcp-server/README.md) |
+| `.claude/skills/add-mcp-tool/` | postopek za novo orodje ali vir v `mcp-server/` |
 | `docs/specs/NNN-*/` | specifikacije funkcionalnosti, razvitih z agentom (`spec.md`, `plan.md`, `tasks.md`) |
 | `docs/05-uporabniske-zgodbe.md`, `docs/adr/` | kontekst: merila sprejemljivosti in arhitekturne odločitve |
 

@@ -3,7 +3,13 @@
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@0.0.86", "--browser", "chrome", "--isolated"]
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--browser",
+        "chrome",
+        "--isolated"
+      ]
     },
     "github": {
       "type": "http",
@@ -11,6 +17,14 @@
       "headers": {
         "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"
       }
+    },
+    "backtester": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "--env-file-if-exists=mcp-server/.env",
+        "mcp-server/src/main.ts"
+      ]
     }
   }
 }

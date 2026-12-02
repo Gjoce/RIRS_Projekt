@@ -1,0 +1,25 @@
+{
+  "name": "backtester-mcp-server",
+  "private": true,
+  "type": "module",
+  "description": "MCP strežnik, prek katerega kodirni agent uporablja Backtesting-Tool (kliče obstoječi REST API backenda).",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "smoke": "node --env-file-if-exists=.env scripts/smoke.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "oxlint": "^1.96.0",
+    "typescript": "^7.0.2"
+  }
+}
