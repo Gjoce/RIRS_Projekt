@@ -15,7 +15,7 @@ Predloga: [templates/spec.md](templates/spec.md). Vsebuje uporabniško zgodbo v 
 
 ## 2. plan.md – KAKO
 
-Predloga: [templates/plan.md](templates/plan.md). Pred pisanjem preberi `AGENTS.md`, relevantne ADR, kodo, ki jo boš spreminjal, in obstoječe teste te domene. Načrt navede: spremembe API (metoda, pot, vloge, odgovori), spremembe baze (nova migracija ali »brez«), backend module, frontend module, teste, dokumentacijo, tveganja in alternative. Vsak sprejemni kriterij mora biti pokrit (tabela kriterij -> rešitev -> test).
+Predloga: [templates/plan.md](templates/plan.md). Pred pisanjem preberi `AGENTS.md`, relevantne ADR, kodo, ki jo boš spreminjal, in obstoječe teste te domene. Načrt navede: spremembe API (metoda, pot, vloge, odgovori), spremembe baze (nova migracija ali »brez«), backend module, frontend module, teste, dokumentacijo, tveganja in alternative. Vsak sprejemni kriterij mora biti pokrit (tabela kriterij -> rešitev -> test). Če funkcionalnost spremeni vedenje obstoječe poti ali metode, z iskanjem po `*.test.ts` (pot in metoda, npr. `'DELETE'`) poišči teste, ki preverjajo staro vedenje, in jih navedi v načrtu.
 
 **Ustavi se** in prosi uporabnika za pregled načrta. Popravke uporabnika vnesi v `plan.md` in jih zabeleži v razdelku »Popravki po pregledu«.
 
