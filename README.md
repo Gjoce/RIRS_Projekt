@@ -200,9 +200,9 @@ GitHub Actions (`.github/workflows/ci-cd.yml`) se sproži ob vsakem pull request
 | Job | Kaj naredi |
 |---|---|
 | `lint` | oxlint (`.oxlintrc.json`) za backend in frontend; ob kateri koli napaki job pade. ESLint ni uporabljen, ker `typescript-eslint` ne podpira TypeScript 7. |
-| `build` | preverjanje tipov backenda, `vite build` frontenda (z `VITE_API_URL` in potjo za GitHub Pages) ter Docker slika backenda (`backend/Dockerfile.deploy`, vključuje migracije in cenovne podatke). Artefakta: `frontend-dist` in `backend-image`. |
+| `build` | preverjanje tipov backenda, `vite build` frontenda (z `VITE_API_URL` in potjo za GitHub Pages) ter Docker slika backenda (`backend/Dockerfile.deploy`, vključuje migracije in cenovne podatke). Artefakti: `frontend-dist`, `backend-image` in `github-pages-<poskus>` (isti `dist`, pripravljen za GitHub Pages). |
 | `test` | testi backenda (`node --test`, PostgreSQL 16 kot storitev) in frontenda (Vitest, jsdom), oba s pokritostjo kode; poročila so artefakt `coverage`. Če test pade, pade cevovod. |
-| `deploy` | samo ob pushu na `main` in samo, če so `lint`, `build` in `test` uspešni. Uporablja okolje `production`: sliko iz `backend-image` objavi v GHCR in prek deploy hooka namesti na Render, `frontend-dist` objavi na GitHub Pages, nato preveri `/api/health`. Ničesar ne gradi ponovno. |
+| `deploy` | samo ob pushu na `main` in samo, če so `lint`, `build` in `test` uspešni. Uporablja okolje `production`: sliko iz `backend-image` objavi v GHCR in prek deploy hooka namesti na Render, artefakt `github-pages-<poskus>` iz joba `build` objavi na GitHub Pages (ime dobi prek izhoda joba `build`, zato deluje tudi ponovni zagon samo joba `deploy`), nato preveri `/api/health`. Ničesar ne gradi ponovno. |
 
 **Caching:** npm predpomnilnik prek `actions/setup-node` (`cache: npm` za oba `package-lock.json`) in sloji Docker slike v GitHub Actions cache (`cache-from/to: type=gha`).
 
